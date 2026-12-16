@@ -1,0 +1,171 @@
+import React from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { C, R, S, T, TAP } from '@/constants/theme';
+import { speak } from '@/lib/speech';
+import type { WordStatus } from '@/lib/types';
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+export function Button({
+  label, onPress, icon, kind = 'primary', size = 'md', loading, disabled, style,
+}: {
+  label: string; onPress: () => void; icon?: IconName; kind?: 'primary' | 'secondary' | 'ghost';
+  size?: 'md' | 'sm'; loading?: boolean; disabled?: boolean; style?: ViewStyle;
+}) {
+  const primary = kind === 'primary';
+  const fg = primary ? C.accentInk : C.text;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled || loading}
+      style={({ pressed }) => [
+        s.btn,
+        size === 'sm' && s.btnSm,
+        primary && { backgroundColor: C.accent },
+        kind === 'secondary' && { backgroundColor: C.cardRaised },
+        kind === 'ghost' && { backgroundColor: 'transparent' },
+        (disabled || pressed) && { opacity: disabled ? 0.45 : 0.8 },
+        style,
+      ]}
+    >
+      {loading ? <ActivityIndicator color={fg} /> : icon ? <Ionicons name={icon} size={size === 'sm' ? 18 : 22} color={fg} /> : null}
+      <Text style={[s.btnText, size === 'sm' && { fontSize: 15 }, { color: kind === 'ghost' ? C.accent : fg }]} numberOfLines={1}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function IconButton({ icon, onPress, label, color = C.text, size = 24 }: {
+  icon: IconName; onPress: () => void; label: string; color?: string; size?: number;
+}) {
+  return (
+    <Pressable accessibilityLabel={label} onPress={onPress} hitSlop={8}
+      style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.6 }]}>
+      <Ionicons name={icon} size={size} color={color} />
+    </Pressable>
+  );
+}
+
+/** 🔊 normal and 🐢 slow. */
+export function SpeakButtons({ text, lang }: { text: string; lang: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 4 }}>
+      <IconButton icon="volume-high" label="Listen" color={C.accent} onPress={() => speak(text, lang)} />
+      <IconButton icon="hourglass-outline" label="Listen slowly" color={C.accent} onPress={() => speak(text, lang, true)} />
+    </View>
+  );
+}
+
+export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+  return <View style={[s.card, style]}>{children}</View>;
+}
+
+export const STATUS_COLOR: Record<WordStatus, string> = {
+  new: C.fresh, seen: C.textSoft, learning: C.learning, known: C.known,
+};
+const STATUS_LABEL: Record<WordStatus, string> = { new: 'NEW', seen: 'seen', learning: 'learning', known: 'known' };
+
+export function WordChip({ surface, meaning, status, seen, onPress }: {
+  surface: string; meaning: string; status: WordStatus; seen?: number; onPress?: () => void;
+}) {
+  const color = STATUS_COLOR[status];
+  return (
+    <Pressable onPress={onPress} style={[s.chip, { borderColor: color }]} hitSlop={4}>
+      <Text style={[s.chipWord, { color: C.text }]}>{surface}</Text>
+      <Text style={s.chipMeaning}>{meaning}</Text>
+      <Text style={[s.chipStatus, { color }]}>
+        {STATUS_LABEL[status]}{status === 'seen' && seen ? ` ${seen}×` : ''}
+      </Text>
+    </Pressable>
+  );
+}
+
+export function Why({ text }: { text?: string }) {
+  if (!text) return null;
+  return (
+    <View style={s.why}>
+      <Ionicons name="bulb-outline" size={20} color={C.accent} style={{ marginTop: 2 }} />
+      <Text style={[T.body, { flex: 1, color: C.text }]}>{text}</Text>
+    </View>
+  );
+}
+
+/** Small grey heading above a group. */
+export function SectionLabel({ children, style }: { children: string; style?: ViewStyle }) {
+  return <Text style={[T.label, { marginTop: S.sm, marginBottom: -S.xs, marginLeft: S.xs }, style]}>{children.toUpperCase()}</Text>;
+}
+
+/** A card holding rows separated by thin lines: cleaner than a stack of separate boxes. */
+export function Group({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+  const items = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View style={[s.group, style]}>
+      {items.map((child, i) => (
+        <View key={i}>
+          {i > 0 && <View style={s.groupLine} />}
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** One row in a Group: something on the left, a title and subtitle, and something on the right. */
+export function Row({ left, title, subtitle, right, onPress, chevron = !!onPress, accessibilityLabel }: {
+  left?: React.ReactNode; title: string; subtitle?: React.ReactNode; right?: React.ReactNode;
+  onPress?: () => void; chevron?: boolean; accessibilityLabel?: string;
+}) {
+  const body = (
+    <>
+      {left}
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Text style={T.sub}>{title}</Text>
+        {typeof subtitle === 'string' ? <Text style={T.small}>{subtitle}</Text> : subtitle}
+      </View>
+      {right}
+      {chevron && <Ionicons name="chevron-forward" size={20} color={C.faint} />}
+    </>
+  );
+  if (!onPress) return <View style={s.row}>{body}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title}
+      style={({ pressed }) => [s.row, pressed && { backgroundColor: C.cardRaised }]}>
+      {body}
+    </Pressable>
+  );
+}
+
+export function Empty({ icon, title, body }: { icon: IconName; title: string; body: string }) {
+  return (
+    <View style={{ alignItems: 'center', padding: 32, gap: 10 }}>
+      <Ionicons name={icon} size={44} color={C.faint} />
+      <Text style={[T.sub, { textAlign: 'center' }]}>{title}</Text>
+      <Text style={[T.body, { textAlign: 'center' }]}>{body}</Text>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  btn: {
+    minHeight: 52, borderRadius: R.full, paddingHorizontal: 20, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 8,
+  },
+  btnSm: { minHeight: 40, paddingHorizontal: 14, gap: 6 },
+  btnText: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  iconBtn: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: C.card, borderRadius: R.lg, padding: S.lg },
+  group: { backgroundColor: C.card, borderRadius: R.lg, overflow: 'hidden' },
+  groupLine: { position: 'absolute', top: 0, left: S.lg, right: 0, height: 1, backgroundColor: C.line, zIndex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60, paddingVertical: S.md, paddingHorizontal: S.lg },
+  chip: {
+    borderWidth: 1.5, borderRadius: R.md, paddingVertical: 6, paddingHorizontal: 10,
+    minHeight: 44, backgroundColor: C.cardRaised, maxWidth: '100%',
+  },
+  chipWord: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
+  chipMeaning: { fontSize: 14, lineHeight: 18, color: C.textSoft },
+  chipStatus: { fontSize: 11, fontWeight: '800', marginTop: 2, letterSpacing: 0.5 },
+  why: {
+    flexDirection: 'row', gap: S.sm, backgroundColor: C.accentSoft, borderRadius: R.md, padding: S.md,
+  },
+});

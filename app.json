@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "SayIt",
+    "slug": "sayit",
+    "version": "0.1.0",
+    "scheme": "sayit",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#12100E",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.sayit.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.sayit.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#12100E"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "SayIt listens when you tap the mic so it can translate what you say."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "SayIt uses the camera to translate signs, menus and labels you point it at.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SayIt opens a photo you choose so it can translate the text in it.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

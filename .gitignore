@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+web-build/
+.env
+.env.local
+ios/
+android/
+*.log
+
+# Supabase CLI local state
+supabase/.temp/
