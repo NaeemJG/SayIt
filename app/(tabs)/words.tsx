@@ -50,9 +50,9 @@ export default function WordsScreen() {
           return (
             <Pressable key={f.key} onPress={() => setFilter(f.key)} style={[s.filter, on && s.filterOn]}
               accessibilityRole="button" accessibilityState={{ selected: on }}>
-              {f.key !== 'all' && <View style={[s.dot, { backgroundColor: on ? C.accentInk : STATUS_COLOR[f.key] }]} />}
-              <Text style={[s.filterText, on && { color: C.accentInk }]}>{f.label}</Text>
-              <Text style={[s.filterCount, on && { color: C.accentInk }]}>{rows.counts[f.key]}</Text>
+              {f.key !== 'all' && <View style={[s.dot, { backgroundColor: STATUS_COLOR[f.key] }]} />}
+              <Text style={[s.filterText, on && { color: C.accent }]}>{f.label}</Text>
+              <Text style={[s.filterCount, on && { color: C.accent }]}>{rows.counts[f.key]}</Text>
             </Pressable>
           );
         })}
@@ -88,14 +88,14 @@ const s = StyleSheet.create({
   search: { flex: 1, color: C.text, fontSize: 16, minHeight: 44, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) },
   filter: {
     flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: 14,
-    borderRadius: R.full, backgroundColor: C.card,
+    borderRadius: R.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.border,
   },
-  filterOn: { backgroundColor: C.accent },
+  filterOn: { backgroundColor: C.accentSoft, borderColor: C.accent },
   filterText: { fontSize: 14, fontWeight: '700', color: C.text },
   filterCount: { fontSize: 13, fontWeight: '700', color: C.faint },
-  row: { backgroundColor: C.card, paddingLeft: S.lg },
-  first: { borderTopLeftRadius: R.lg, borderTopRightRadius: R.lg },
-  lastRow: { borderBottomLeftRadius: R.lg, borderBottomRightRadius: R.lg },
+  row: { backgroundColor: C.card, paddingLeft: S.lg, borderLeftWidth: 1, borderRightWidth: 1, borderColor: C.border },
+  first: { borderTopLeftRadius: R.lg, borderTopRightRadius: R.lg, borderTopWidth: 1 },
+  lastRow: { borderBottomLeftRadius: R.lg, borderBottomRightRadius: R.lg, borderBottomWidth: 1 },
   rowInner: { flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60, paddingVertical: S.sm, paddingRight: S.lg },
   line: { borderTopWidth: 1, borderTopColor: C.line },
   dot: { width: 8, height: 8, borderRadius: 4 },

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { C, R, S, T, TAP } from '@/constants/theme';
+import { C, R, S, T, TAP, glow } from '@/constants/theme';
 import { speak } from '@/lib/speech';
 import type { WordStatus } from '@/lib/types';
 
@@ -26,7 +26,9 @@ export function Button({
         primary && { backgroundColor: C.accent },
         kind === 'secondary' && { backgroundColor: C.cardRaised },
         kind === 'ghost' && { backgroundColor: 'transparent' },
-        (disabled || pressed) && { opacity: disabled ? 0.45 : 0.8 },
+        primary && !disabled && glow(C.accent),
+        disabled && { opacity: 0.45 },
+        pressed && { opacity: 0.9, transform: [{ scale: 0.97 }] },
         style,
       ]}
     >
@@ -41,7 +43,7 @@ export function IconButton({ icon, onPress, label, color = C.text, size = 24 }: 
 }) {
   return (
     <Pressable accessibilityLabel={label} onPress={onPress} hitSlop={8}
-      style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.6 }]}>
+      style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.6, transform: [{ scale: 0.92 }] }]}>
       <Ionicons name={icon} size={size} color={color} />
     </Pressable>
   );
@@ -91,9 +93,14 @@ export function Why({ text }: { text?: string }) {
   );
 }
 
-/** Small grey heading above a group. */
-export function SectionLabel({ children, style }: { children: string; style?: ViewStyle }) {
-  return <Text style={[T.label, { marginTop: S.sm, marginBottom: -S.xs, marginLeft: S.xs }, style]}>{children.toUpperCase()}</Text>;
+/** A heading above a group, with Polyoke's little coloured bar. */
+export function SectionLabel({ children, style, color = C.known }: { children: string; style?: ViewStyle; color?: string }) {
+  return (
+    <View style={[s.section, style]}>
+      <View style={[s.sectionBar, { backgroundColor: color }]} />
+      <Text style={s.sectionText} accessibilityRole="header">{children}</Text>
+    </View>
+  );
 }
 
 /** A card holding rows separated by thin lines: cleaner than a stack of separate boxes. */
@@ -148,14 +155,17 @@ export function Empty({ icon, title, body }: { icon: IconName; title: string; bo
 
 const s = StyleSheet.create({
   btn: {
-    minHeight: 52, borderRadius: R.full, paddingHorizontal: 20, flexDirection: 'row',
+    minHeight: 54, borderRadius: R.md, paddingHorizontal: 22, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  btnSm: { minHeight: 40, paddingHorizontal: 14, gap: 6 },
-  btnText: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  btnSm: { minHeight: 42, paddingHorizontal: 14, gap: 6, borderRadius: R.sm },
+  btnText: { fontSize: 18, fontWeight: '700', flexShrink: 1 },
   iconBtn: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: C.card, borderRadius: R.lg, padding: S.lg },
-  group: { backgroundColor: C.card, borderRadius: R.lg, overflow: 'hidden' },
+  card: { backgroundColor: C.card, borderRadius: R.lg, padding: S.lg + 2, borderWidth: 1, borderColor: C.border },
+  group: { backgroundColor: C.card, borderRadius: R.lg, overflow: 'hidden', borderWidth: 1, borderColor: C.border },
+  section: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: S.md, marginBottom: 2 },
+  sectionBar: { width: 4, height: 18, borderRadius: 2 },
+  sectionText: { flex: 1, fontSize: 18, lineHeight: 24, fontWeight: '800', letterSpacing: -0.2, color: C.text },
   groupLine: { position: 'absolute', top: 0, left: S.lg, right: 0, height: 1, backgroundColor: C.line, zIndex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60, paddingVertical: S.md, paddingHorizontal: S.lg },
   chip: {
@@ -167,5 +177,6 @@ const s = StyleSheet.create({
   chipStatus: { fontSize: 11, fontWeight: '800', marginTop: 2, letterSpacing: 0.5 },
   why: {
     flexDirection: 'row', gap: S.sm, backgroundColor: C.accentSoft, borderRadius: R.md, padding: S.md,
+    borderWidth: 1, borderColor: C.accent + '40',
   },
 });

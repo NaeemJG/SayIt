@@ -19,8 +19,8 @@ export function RomanToggle() {
   return (
     <Pressable onPress={() => setShowRomanization(!showRomanization)} style={[s.chip, showRomanization && s.chipOn]}
       accessibilityRole="switch" accessibilityState={{ checked: showRomanization }} accessibilityLabel="Show pronunciation">
-      <Ionicons name="text" size={16} color={showRomanization ? C.accentInk : C.text} />
-      <Text style={[s.chipText, showRomanization && { color: C.accentInk }]}>
+      <Ionicons name="text" size={16} color={showRomanization ? C.accent : C.text} />
+      <Text style={[s.chipText, showRomanization && { color: C.accent }]}>
         Pronunciation {showRomanization ? 'on' : 'off'}
       </Text>
     </Pressable>
@@ -60,8 +60,8 @@ export function ModePicker() {
         return (
           <Pressable key={m.mode} onPress={() => setAnswerMode(m.mode)} style={[s.segBtn, on && s.segOn]}
             accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`Answer by ${m.label}`}>
-            <Ionicons name={m.icon} size={18} color={on ? C.accentInk : C.text} />
-            <Text style={[s.segText, on && { color: C.accentInk }]}>{m.label}</Text>
+            <Ionicons name={m.icon} size={18} color={on ? C.accent : C.text} />
+            <Text style={[s.segText, on && { color: C.accent }]}>{m.label}</Text>
           </Pressable>
         );
       })}
@@ -252,11 +252,11 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14,
     borderRadius: R.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.border,
   },
-  chipOn: { backgroundColor: C.accent, borderColor: C.accent },
+  chipOn: { backgroundColor: C.accentSoft, borderColor: C.accent },
   chipText: { fontSize: 15, fontWeight: '700', color: C.text },
   seg: { flexDirection: 'row', backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, padding: 4, gap: 4 },
   segBtn: { flex: 1, minHeight: TAP, borderRadius: R.sm, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  segOn: { backgroundColor: C.accent },
+  segOn: { backgroundColor: C.accentSoft, borderWidth: 1, borderColor: C.accent },
   segText: { fontSize: 13, fontWeight: '700', color: C.text },
   option: {
     flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, paddingHorizontal: 16, paddingVertical: 12,

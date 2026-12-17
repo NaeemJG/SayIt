@@ -6,7 +6,7 @@
     "scheme": "sayit",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#12100E",
+    "backgroundColor": "#0D1117",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.sayit.app",
@@ -17,7 +17,7 @@
     "android": {
       "package": "com.sayit.app",
       "adaptiveIcon": {
-        "backgroundColor": "#12100E"
+        "backgroundColor": "#0D1117"
       }
     },
     "plugins": [

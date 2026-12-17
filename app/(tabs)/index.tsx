@@ -308,14 +308,14 @@ export default function TranslateScreen() {
 const s = StyleSheet.create({
   pair: {
     flexDirection: 'row', alignItems: 'center', gap: S.sm, marginHorizontal: PAD, marginTop: S.xs,
-    backgroundColor: C.card, borderRadius: R.full, minHeight: 56, paddingHorizontal: 6,
+    backgroundColor: C.card, borderRadius: R.full, minHeight: 56, paddingHorizontal: 6, borderWidth: 1, borderColor: C.border,
   },
   pairSide: { flex: 1, minHeight: TAP, alignItems: 'center', justifyContent: 'center' },
   pairText: { fontSize: 17, fontWeight: '700', color: C.text, paddingHorizontal: S.xs },
   swap: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' },
   demo: { ...T.small, color: C.accent, textAlign: 'center' },
   box: {
-    backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1.5, borderColor: C.card,
+    backgroundColor: C.card, borderRadius: R.lg, borderWidth: 1, borderColor: C.border,
     paddingLeft: S.lg, paddingRight: 44, paddingVertical: S.md,
   },
   clear: { position: 'absolute', top: 2, right: 0, zIndex: 1 },

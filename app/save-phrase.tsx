@@ -46,7 +46,7 @@ export default function SavePhrase() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {lists.map(l => (
           <Pressable key={l.id} onPress={() => setListId(l.id)} style={[s.list, l.id === listId && s.listOn]}>
-            <Text style={[s.listText, l.id === listId && { color: C.accentInk }]}>{l.emoji} {l.title}</Text>
+            <Text style={[s.listText, l.id === listId && { color: C.accent }]}>{l.emoji} {l.title}</Text>
           </Pressable>
         ))}
       </View>
@@ -62,7 +62,7 @@ const s = StyleSheet.create({
     padding: 16, borderWidth: 1, borderColor: C.border, textAlignVertical: 'top', lineHeight: 27,
   },
   target: { backgroundColor: C.card, borderRadius: R.md, padding: 14 },
-  list: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: R.full, backgroundColor: C.card },
-  listOn: { backgroundColor: C.accent },
+  list: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: R.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+  listOn: { backgroundColor: C.accentSoft, borderColor: C.accent },
   listText: { fontSize: 16, fontWeight: '600', color: C.text },
 });

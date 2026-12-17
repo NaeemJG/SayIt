@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/constants/theme';
+import { HeaderGlow } from '@/components/HeaderGlow';
 
 /** X in the corner of pop-up windows. */
 const closeButton = (label: string) => () => (
@@ -20,8 +21,9 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: C.bg },
+          headerBackground: () => <HeaderGlow />,
           headerTintColor: C.text,
-          headerTitleStyle: { fontSize: 19, fontWeight: '700' },
+          headerTitleStyle: { fontSize: 19, fontWeight: '800' },
           contentStyle: { backgroundColor: C.bg },
           headerShadowVisible: false,
         }}
