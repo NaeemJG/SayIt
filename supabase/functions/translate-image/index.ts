@@ -42,6 +42,7 @@ Deno.serve(async req => {
 Read the text in the photo: signs, menus, labels, notices, screens.
 Split it into meaningful pieces the way a person would read them: one sign, one menu item with its description, one line of a notice. Keep reading order (top to bottom, left to right). At most 12 pieces; skip tiny print, prices on their own, logos and brand names.
 For each piece: if it is in ${target}, translate it into ${native}; otherwise translate it into ${target}. Translate naturally, not word-for-word.
+The learner reads ${native} and is only learning ${target}. So everything you explain (word meanings, notes, when-to-use notes, reasons, memory hooks) is written in ${native}, whichever way the translation goes and whatever language the input is in. Never write an explanation in ${target}; inside one, a ${target} word may only appear as the word being explained.
 List every word of the ${target} side (skip numbers, punctuation and names) with its base form and a one- or two-word meaning in ${native}.
 ${NON_LATIN.has(targetLang) ? `Give a romanization of the ${target} side: lowercase, no hyphens.` : 'Set romanization to "".'}
 "note": only when it really helps (a dish explained, what a sign means in practice), one short sentence in ${native}, under 20 words; otherwise "".

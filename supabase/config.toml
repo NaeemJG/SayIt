@@ -1,4 +1,4 @@
-# Lives in the same Supabase project as Polyoke (rblavcsdfjsqbgyhvobx), which already holds ANTHROPIC_API_KEY.
+# SayIt's own Supabase project (tyizhigvimtmhhllgvai).
 # The app calls with a publishable key (not a JWT), so the gateway check is off and each
 # function checks the caller itself (callerAllowed in _shared/claude.ts).
 project_id = "sayit"
@@ -13,4 +13,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.translate-image]
+verify_jwt = false
+
+[functions.speech]
 verify_jwt = false
