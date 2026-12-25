@@ -52,3 +52,19 @@ lib/wordStatus.ts       How a word's status is decided
 store/useAppStore.ts    All data, persisted on device
 supabase/functions/     transcribe, translate, build-lesson
 ```
+
+## Usage limits
+
+The key the app uses ships inside the app, so the server caps daily use to protect the Anthropic and Groq bills.
+Each call counts against three allowances per UTC day: the device (a random id the app makes once), the network,
+and everyone together. The numbers live in `supabase/functions/_shared/limits.ts`; the counters in the table that
+`supabase/usage_limits.sql` creates. Run that SQL once on the project, then deploy the functions. If the table is
+missing, calls go ahead and the functions log an error.
+
+## Letters (learn to read and write)
+
+`app/alphabet.tsx` teaches the letters of the language you're learning: meet each one, write it stroke by stroke,
+then get asked for it by sound, by ear, in a matching game, inside real words and from memory. The course data
+(`constants/alphabets`), the lesson builder (`lib/alphabetLesson.ts`) and the drawing pads (`components/alphabet`)
+come from Polyoke; Russian was written for SayIt. Stroke data and its licences: `constants/strokes/CREDITS.md`.
+Progress is kept on the phone (`store/useAlphabetStore.ts`).

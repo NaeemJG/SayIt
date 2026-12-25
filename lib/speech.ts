@@ -38,3 +38,18 @@ export async function speakAndWait(text: string, languageCode: string): Promise<
 export function stopSpeaking() {
   Speech.stop();
 }
+
+/**
+ * Whether the phone has a voice for this language, so a letter can be asked by ear.
+ * When the phone won't say (no list yet), assume it can.
+ */
+export async function canSpeak(languageCode: string): Promise<boolean> {
+  try {
+    const voices = await Speech.getAvailableVoicesAsync();
+    if (voices.length === 0) return true;
+    const want = lang(languageCode).locale.split('-')[0].toLowerCase();
+    return voices.some(v => v.language.toLowerCase().startsWith(want));
+  } catch {
+    return true;
+  }
+}

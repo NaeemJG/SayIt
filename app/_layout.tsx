@@ -37,6 +37,7 @@ export default function RootLayout() {
         <Stack.Screen name="lesson/[id]" options={{ title: 'Lesson', presentation: 'fullScreenModal' }} />
         <Stack.Screen name="review" options={{ title: "Today's practice", presentation: 'fullScreenModal' }} />
         <Stack.Screen name="word/[key]" options={{ title: 'Word' }} />
+        <Stack.Screen name="alphabet" options={{ title: 'Letters', presentation: 'fullScreenModal' }} />
         <Stack.Screen name="camera" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
         <Stack.Screen name="live" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
       </Stack>

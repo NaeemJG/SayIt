@@ -8,6 +8,8 @@ import { CAN_SAY_DAYS, isDue } from '@/lib/srs';
 import { statusOf } from '@/lib/wordStatus';
 import { variant } from '@/lib/phrase';
 import { Button, Card, Group, Row, SectionLabel } from '@/components/ui';
+import { alphabetFor, lettersOf } from '@/constants/alphabets';
+import { alphabetProgress, useAlphabetStore } from '@/store/useAlphabetStore';
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -16,6 +18,10 @@ export default function TodayScreen() {
   const due = cards.filter(c => c.lang === targetLang && isDue(c));
   const canSay = cards.filter(c => c.lang === targetLang && c.kind === 'phrase' && c.interval >= CAN_SAY_DAYS).length;
   const days = streak(practiceDays);
+  const alphabet = alphabetFor(targetLang);
+  const letterLangs = useAlphabetStore(st => st.langs);
+  const lettersAll = alphabet ? lettersOf(alphabet).length : 0;
+  const lettersMet = Object.keys(alphabetProgress(letterLangs, targetLang).strength).length;
   const nextLessons = phrases.filter(p => !variant(p, targetLang).lessonDoneAt).slice(0, 2);
   const freshWords = Object.values(words)
     .filter(w => w.lang === targetLang && Date.now() - w.firstSeen < WEEK && statusOf(w, cards, phrases) !== 'learning'
@@ -45,6 +51,20 @@ export default function TodayScreen() {
         </Text>
         {due.length > 0 && <Button label="Start practice" icon="flame" style={{ marginTop: S.sm }} onPress={() => router.push('/review')} />}
       </Card>
+
+      {alphabet && (
+        <Pressable onPress={() => router.push('/alphabet')} accessibilityRole="button" accessibilityLabel="Learn to read and write"
+          style={({ pressed }) => [s.letters, pressed && { backgroundColor: C.cardRaised }]}>
+          <View style={s.lettersIcon}><Text style={s.lettersGlyph}>{alphabet.groups[0].letters[0].g}</Text></View>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={T.sub}>Learn to read and write</Text>
+            <Text style={T.small}>
+              {lettersMet === 0 ? alphabet.name : `${alphabet.name} · ${lettersMet} of ${lettersAll} letters`}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={C.faint} />
+        </Pressable>
+      )}
 
       <SectionLabel>Next new phrases</SectionLabel>
       {nextLessons.length === 0 ? (
@@ -89,6 +109,15 @@ export default function TodayScreen() {
 
 const s = StyleSheet.create({
   stat: { flex: 1, gap: S.xs },
+  letters: {
+    flexDirection: 'row', alignItems: 'center', gap: S.md, backgroundColor: C.card, borderRadius: R.lg,
+    borderWidth: 1, borderColor: C.border, padding: S.md,
+  },
+  lettersIcon: {
+    width: 52, height: 52, borderRadius: R.md, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: C.learning + '22', borderWidth: 1, borderColor: C.learning + '66',
+  },
+  lettersGlyph: { fontSize: 26, lineHeight: 38, color: C.learning, fontWeight: '700' },
   statNum: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: C.text },
   add: {
     flexDirection: 'row', alignItems: 'center', gap: 2, borderRadius: R.full, paddingHorizontal: 12, minHeight: 40,
