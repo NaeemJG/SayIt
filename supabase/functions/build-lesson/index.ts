@@ -2,6 +2,7 @@
 // Builds a short spoken lesson in the build-up style of Paul Noble's courses.
 import { z } from 'npm:zod';
 import { ask, callerAllowed, corsHeaders, errorResponse, json, nameOf, NON_LATIN } from '../_shared/claude.ts';
+import { overLimit } from '../_shared/limits.ts';
 
 const Lesson = z.object({
   target: z.string().describe('the full phrase as a local would naturally say it'),
@@ -22,6 +23,8 @@ const Lesson = z.object({
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (!callerAllowed(req)) return json({ error: 'Not allowed.' }, 401);
+  const limited = await overLimit(req, 'build-lesson');
+  if (limited) return limited;
   try {
     const { native: phrase, target: heard, nativeLang, targetLang } = await req.json();
     if (typeof phrase !== 'string' || !phrase.trim() || phrase.length > 300) return json({ error: 'Phrase is missing or too long.' }, 400);

@@ -1,7 +1,7 @@
 // Plain HTTP helpers with no SDK imports, so functions that don't call Claude (transcribe) stay light.
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
+  'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info, x-sayit-device',
 };
 
 /**

@@ -3,6 +3,7 @@
 // Camera translate: Claude reads the text in a photo (sign, menu, label) and translates each piece.
 import { z } from 'npm:zod';
 import { ask, callerAllowed, corsHeaders, errorResponse, json, nameOf, NON_LATIN } from '../_shared/claude.ts';
+import { overLimit } from '../_shared/limits.ts';
 
 const MAX_BASE64 = 6 * 1024 * 1024; // ~4.5 MB image
 
@@ -24,6 +25,8 @@ const Result = z.object({
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (!callerAllowed(req)) return json({ error: 'Not allowed.' }, 401);
+  const limited = await overLimit(req, 'translate-image');
+  if (limited) return limited;
   try {
     const { image, nativeLang, targetLang } = await req.json();
     if (typeof image !== 'string' || image.length < 100) return json({ error: 'No photo received.' }, 400);

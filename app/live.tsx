@@ -10,7 +10,7 @@ import {
 import { C, T } from '@/constants/theme';
 import { lang, TAP_TO_SPEAK } from '@/constants/languages';
 import { useApp } from '@/store/useAppStore';
-import { transcribe, translate } from '@/lib/api';
+import { ApiError, transcribe, translate } from '@/lib/api';
 import { speakAndWait, stopSpeaking } from '@/lib/speech';
 import type { Turn } from '@/lib/types';
 
@@ -100,6 +100,8 @@ export default function LiveScreen() {
       await speakAndWait(turn.translation, turn.translationLang);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');
+      // A used-up daily limit won't come back by trying again: stop hands-free mode.
+      if (e instanceof ApiError && e.limited) { autoRef.current = false; setAuto(false); }
     }
     if (!alive.current) return;
     if (autoRef.current) listen('auto'); else setPhase('idle');

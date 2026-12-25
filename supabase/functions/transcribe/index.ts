@@ -6,6 +6,7 @@
 // Both speak the same OpenAI-style API, so switching is just which key is set.
 // Secret: supabase secrets set GROQ_API_KEY=...   (or OPENAI_API_KEY=...)
 import { callerAllowed, corsHeaders, json } from '../_shared/http.ts';
+import { overLimit } from '../_shared/limits.ts';
 
 const PROVIDERS = [
   { env: 'GROQ_API_KEY', url: 'https://api.groq.com/openai/v1/audio/transcriptions', model: 'whisper-large-v3-turbo' },
@@ -27,6 +28,8 @@ function toCode(raw: unknown): string {
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (!callerAllowed(req)) return json({ error: 'Not allowed.' }, 401);
+  const limited = await overLimit(req, 'transcribe');
+  if (limited) return limited;
   const provider = PROVIDERS.find(p => Deno.env.get(p.env));
   if (!provider) return json({ error: 'Speech-to-text is not set up on the server (GROQ_API_KEY).' }, 500);
 

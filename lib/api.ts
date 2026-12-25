@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
 import type { Lesson, WordRef } from './types';
 import { demoLesson, demoTranslate } from './demo';
+import { deviceId } from './device';
 
 const URL_BASE = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const ANON = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
@@ -9,19 +10,27 @@ const ANON = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 /** With no server configured the app runs on canned demo answers, so the UI can be tried. */
 export const DEMO_MODE = !URL_BASE || !ANON;
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  /** True when the server turned the call away because a daily limit was used up. */
+  limited = false;
+}
 
 async function call<T>(name: string, body: BodyInit, json = true): Promise<T> {
   const res = await fetch(`${URL_BASE}/functions/v1/${name}`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${ANON}`,
+      'x-sayit-device': await deviceId(),
       ...(json ? { 'Content-Type': 'application/json' } : {}),
     },
     body,
   });
   const data = await res.json().catch(() => null);
-  if (!res.ok || !data) throw new ApiError(data?.error ?? `The ${name} service is not responding (${res.status}).`);
+  if (!res.ok || !data) {
+    const err = new ApiError(data?.error ?? `The ${name} service is not responding (${res.status}).`);
+    err.limited = res.status === 429;
+    throw err;
+  }
   return data as T;
 }
 
