@@ -61,7 +61,7 @@ export async function overLimit(req: Request, fn: string): Promise<Response | nu
     const over = (await res.json()) as 'device' | 'ip' | 'all' | null;
     if (!over) return null;
     const error = over === 'all'
-      ? 'SayIt is very busy today. Please try again tomorrow.'
+      ? 'Polysay is very busy today. Please try again tomorrow.'
       : over === 'ip'
         ? `This network has used today's ${limit.what}. They come back tomorrow.`
         : `You've used today's ${limit.what}. They come back tomorrow.`;

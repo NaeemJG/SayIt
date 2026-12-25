@@ -1,11 +1,11 @@
-# SayIt — design
+# Polysay — design
 
 > **Say what you need to say.** It's a translator that teaches you, bit by bit, so you need it less.
 
 ## The idea in one paragraph
 
 People who live abroad, or travel there, open a translator for the same things every day:
-where's the train station, a flat white with oat milk, the bill please. SayIt works as a translator
+where's the train station, a flat white with oat milk, the bill please. Polysay works as a translator
 first: you speak, it works out which language you used, and it translates. While it does that it
 keeps track of every word it has seen. It also lets you list the things **you** need to say,
 and it turns each one into a short spoken lesson that builds up in small steps. Every day it
@@ -69,7 +69,7 @@ Lists are **situations**: 🚉 Getting around, ☕ Café, 🛒 Shopping, 🏠 La
 starter lists with no phrases in them, and you can make your own.
 
 You add a phrase **in your own language** ("Where is the train station?"). You can also save it from
-a conversation, where it comes with the exact wording you heard. SayIt then builds a lesson for it.
+a conversation, where it comes with the exact wording you heard. Polysay then builds a lesson for it.
 
 ### Lesson builder: the Build-Up method (inspired by Paul Noble)
 

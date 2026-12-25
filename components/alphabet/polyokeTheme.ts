@@ -1,4 +1,4 @@
-// The drawing pads come from Polyoke as they are; this gives them Polyoke's colour names from SayIt's theme.
+// The drawing pads come from Polyoke as they are; this gives them Polyoke's colour names from Polysay's theme.
 import { C, R } from '@/constants/theme';
 
 export const COLORS = {

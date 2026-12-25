@@ -1,4 +1,4 @@
--- SayIt: daily usage limits for the Edge Functions (translate, transcribe,
+-- Polysay: daily usage limits for the Edge Functions (translate, transcribe,
 -- translate-image, build-lesson). Run this in the Supabase SQL editor of the
 -- project that hosts them. Safe to run again.
 --

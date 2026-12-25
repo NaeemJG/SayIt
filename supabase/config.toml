@@ -1,4 +1,4 @@
-# SayIt's own Supabase project (tyizhigvimtmhhllgvai).
+# Polysay's own Supabase project (tyizhigvimtmhhllgvai).
 # The app calls with a publishable key (not a JWT), so the gateway check is off and each
 # function checks the caller itself (callerAllowed in _shared/claude.ts).
 project_id = "sayit"

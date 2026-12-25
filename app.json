@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SayIt",
+    "name": "Polysay",
     "slug": "sayit",
     "version": "0.1.0",
     "scheme": "sayit",
@@ -12,8 +12,8 @@
       "bundleIdentifier": "com.jnaeemdev.sayit",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSSpeechRecognitionUsageDescription": "SayIt uses speech recognition to write down what you say as you speak.",
-        "NSMicrophoneUsageDescription": "SayIt listens when you tap the mic so it can translate what you say."
+        "NSSpeechRecognitionUsageDescription": "Polysay uses speech recognition to write down what you say as you speak.",
+        "NSMicrophoneUsageDescription": "Polysay listens when you tap the mic so it can translate what you say."
       }
     },
     "android": {
@@ -34,13 +34,13 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "SayIt listens when you tap the mic so it can translate what you say."
+          "microphonePermission": "Polysay listens when you tap the mic so it can translate what you say."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "SayIt uses the camera to translate signs, menus and labels you point it at.",
+          "cameraPermission": "Polysay uses the camera to translate signs, menus and labels you point it at.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -48,7 +48,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "SayIt opens a photo you choose so it can translate the text in it.",
+          "photosPermission": "Polysay opens a photo you choose so it can translate the text in it.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -66,8 +66,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "SayIt listens when you tap the mic so it can translate what you say.",
-          "speechRecognitionPermission": "SayIt uses speech recognition to write down what you say as you speak."
+          "microphonePermission": "Polysay listens when you tap the mic so it can translate what you say.",
+          "speechRecognitionPermission": "Polysay uses speech recognition to write down what you say as you speak."
         }
       ],
       "expo-font",

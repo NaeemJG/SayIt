@@ -1,7 +1,7 @@
 /**
  * Learn to read and write the letters of the language you're learning.
  * The course, the lesson steps and the drawing pads come from Polyoke
- * (app/alphabet/[code].tsx there); this screen is SayIt's own.
+ * (app/alphabet/[code].tsx there); this screen is Polysay's own.
  *
  * Every new letter is met, drawn, and asked for right away, then asked again
  * by sound, by ear, in a matching game, inside real words and from memory.

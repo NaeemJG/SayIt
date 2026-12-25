@@ -1,7 +1,7 @@
 import { Alphabet, L, row } from './types';
 
 /**
- * Russian (written for SayIt; Polyoke has no Russian songs yet). The letters
+ * Russian (written for Polysay; Polyoke has no Russian songs yet). The letters
  * that look and sound like English ones come first, then the ones that look
  * familiar but sound different, then the new shapes. Sounds are written for
  * an English reader. There is no stroke data: the learner draws over the

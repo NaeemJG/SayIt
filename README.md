@@ -1,4 +1,6 @@
-# SayIt
+# Polysay
+
+The app is called **Polysay** (it was SayIt until 2026-12-25). Internal names keep the old spelling on purpose, so nothing saved or deployed breaks: the Expo slug and app ID (`sayit`), storage keys (`sayit-v1`), the `x-sayit-device` header and the `sayit_usage` table.
 
 Say what you need to say. It's a translator that teaches you the things you actually say, so over time you need it less.
 See **[DESIGN.md](DESIGN.md)** for the product design and the learning method.
@@ -66,7 +68,7 @@ missing, calls go ahead and the functions log an error.
 `app/alphabet.tsx` teaches the letters of the language you're learning: meet each one, write it stroke by stroke,
 then get asked for it by sound, by ear, in a matching game, inside real words and from memory. The course data
 (`constants/alphabets`), the lesson builder (`lib/alphabetLesson.ts`) and the drawing pads (`components/alphabet`)
-come from Polyoke; Russian was written for SayIt. Stroke data and its licences: `constants/strokes/CREDITS.md`.
+come from Polyoke; Russian was written for Polysay. Stroke data and its licences: `constants/strokes/CREDITS.md`.
 Progress is kept on the phone (`store/useAlphabetStore.ts`).
 
 ## Natural voices (Azure)

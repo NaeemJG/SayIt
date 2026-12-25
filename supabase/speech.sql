@@ -1,4 +1,4 @@
--- SayIt: natural voices (the `speech` Edge Function).
+-- Polysay: natural voices (the `speech` Edge Function).
 -- Run this in the Supabase SQL editor. Safe to run again.
 --
 -- How it fits together (supabase/functions/speech, lib/cloudSpeech.ts):

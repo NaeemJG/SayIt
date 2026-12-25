@@ -1,4 +1,4 @@
-// Supabase Edge Function: natural voices for everything SayIt says out loud.
+// Supabase Edge Function: natural voices for everything Polysay says out loud.
 // The same Azure voices and languages as Polyoke (this file comes from there).
 //
 // The app asks for a word or a line in a language; this function has Azure AI
@@ -74,7 +74,7 @@ const VOICES: Record<string, string[]> = {
   'nl-NL': ['nl-NL-FennaNeural', 'nl-NL-ColetteNeural'],
   'pl-PL': ['pl-PL-AgnieszkaNeural', 'pl-PL-ZofiaNeural'],
   'sv-SE': ['sv-SE-SofieNeural'],
-  // Arabic by country (SayIt asks for ar-SA)
+  // Arabic by country (Polysay asks for ar-SA)
   'ar-SA': ['ar-SA-ZariyahNeural'],
   'ar-EG': ['ar-EG-SalmaNeural'],
   'ar-DZ': ['ar-DZ-AminaNeural'],
