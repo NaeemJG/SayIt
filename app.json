@@ -9,16 +9,25 @@
     "backgroundColor": "#0D1117",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.sayit.app",
+      "bundleIdentifier": "com.jnaeemdev.sayit",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSSpeechRecognitionUsageDescription": "SayIt uses speech recognition to write down what you say as you speak.",
+        "NSMicrophoneUsageDescription": "SayIt listens when you tap the mic so it can translate what you say."
       }
     },
     "android": {
-      "package": "com.sayit.app",
+      "package": "com.jnaeemdev.sayit",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0D1117"
-      }
+      },
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -44,10 +53,40 @@
           "microphonePermission": false
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#0D1117"
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "SayIt listens when you tap the mic so it can translate what you say.",
+          "speechRecognitionPermission": "SayIt uses speech recognition to write down what you say as you speak."
+        }
+      ],
+      "expo-font",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "icon": "./assets/icon.png",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "6d892303-4f7d-4794-8c4b-b54394c6671a"
+      }
+    },
+    "owner": "jnaeemdev"
   }
 }
