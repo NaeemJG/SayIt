@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
-import type { Lesson, WordRef } from './types';
+import type { Alternative, Lesson, WordRef } from './types';
 import { demoLesson, demoTranslate } from './demo';
 import { deviceId } from './device';
 
@@ -43,6 +43,7 @@ export interface TranslateResult {
   romanization?: string; // of the learning-language side
   words: WordRef[]; // learning-language words
   note?: string;
+  alternatives?: Alternative[];
 }
 
 /** `from`: the input language the learner picked with the swap button; a hint, detection still wins. */

@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/constants/theme';
-import { HeaderGlow } from '@/components/HeaderGlow';
+import { AppHeader } from '@/components/AppHeader';
 import { useApp } from '@/store/useAppStore';
 import { isDue } from '@/lib/srs';
 
@@ -23,16 +23,12 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: C.bg },
-        headerBackground: () => <HeaderGlow />,
-        headerTintColor: C.text,
-        headerTitleStyle: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
-        headerTitleAlign: 'left',
-        headerShadowVisible: false,
+        header: props => <AppHeader {...props} big />,
         sceneStyle: { backgroundColor: C.bg },
-        tabBarStyle: { backgroundColor: C.card, borderTopColor: C.border, borderTopWidth: 1, height: 68, paddingTop: 6 },
+        // The bar sits on the page colour with a faint blue line above it, not on a grey slab
+        tabBarStyle: { backgroundColor: C.bg, borderTopColor: C.accent + '40', borderTopWidth: 1, height: 68, paddingTop: 6 },
         tabBarActiveTintColor: C.accent,
-        tabBarInactiveTintColor: C.faint,
+        tabBarInactiveTintColor: C.textSoft,
         tabBarLabelStyle: { fontSize: 12, fontWeight: '700', marginTop: 2 },
       }}
     >
@@ -50,5 +46,5 @@ export default function TabsLayout() {
 
 const s = StyleSheet.create({
   slot: { width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  pill: { backgroundColor: C.accent + '24' },
+  pill: { backgroundColor: C.accent + '24', borderWidth: 1, borderColor: C.accent + '66' },
 });

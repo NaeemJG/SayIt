@@ -14,7 +14,7 @@ export function Button({
   size?: 'md' | 'sm'; loading?: boolean; disabled?: boolean; style?: ViewStyle;
 }) {
   const primary = kind === 'primary';
-  const fg = primary ? C.accentInk : C.text;
+  const fg = primary ? C.accentInk : kind === 'ghost' ? C.accent : C.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,8 +24,9 @@ export function Button({
         s.btn,
         size === 'sm' && s.btnSm,
         primary && { backgroundColor: C.accent },
-        kind === 'secondary' && { backgroundColor: C.cardRaised },
-        kind === 'ghost' && { backgroundColor: 'transparent' },
+        kind === 'secondary' && { backgroundColor: C.cardRaised, borderWidth: 1, borderColor: C.border },
+        // Still plainly a button: a blue outline on a soft blue tint
+        kind === 'ghost' && { backgroundColor: C.accentSoft, borderWidth: 1, borderColor: C.accent + '66' },
         primary && !disabled && glow(C.accent),
         disabled && { opacity: 0.45 },
         pressed && { opacity: 0.9, transform: [{ scale: 0.97 }] },
@@ -33,18 +34,26 @@ export function Button({
       ]}
     >
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Ionicons name={icon} size={size === 'sm' ? 18 : 22} color={fg} /> : null}
-      <Text style={[s.btnText, size === 'sm' && { fontSize: 15 }, { color: kind === 'ghost' ? C.accent : fg }]} numberOfLines={1}>{label}</Text>
+      <Text style={[s.btnText, size === 'sm' && { fontSize: 15 }, { color: fg }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
 
-export function IconButton({ icon, onPress, label, color = C.text, size = 24 }: {
-  icon: IconName; onPress: () => void; label: string; color?: string; size?: number;
+/**
+ * A button that is only an icon. `round`: on a soft tinted circle with a ring, in blue
+ * (or coral with `danger`, for deleting): the look of every header button.
+ */
+export function IconButton({ icon, onPress, label, color, size = 24, round, danger }: {
+  icon: IconName; onPress: () => void; label: string; color?: string; size?: number; round?: boolean; danger?: boolean;
 }) {
+  const tone = danger ? C.fresh : C.accent;
+  const ink = color ?? (round ? tone : C.text);
   return (
     <Pressable accessibilityLabel={label} onPress={onPress} hitSlop={8}
-      style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.6, transform: [{ scale: 0.92 }] }]}>
-      <Ionicons name={icon} size={size} color={color} />
+      accessibilityRole="button"
+      style={({ pressed }) => [s.iconBtn, round && { borderRadius: TAP / 2, backgroundColor: tone + '24', borderWidth: 1, borderColor: tone + '66' },
+        pressed && { opacity: 0.6, transform: [{ scale: 0.92 }] }]}>
+      <Ionicons name={icon} size={size} color={ink} />
     </Pressable>
   );
 }
@@ -80,6 +89,30 @@ export function WordChip({ surface, meaning, status, seen, onPress }: {
         {STATUS_LABEL[status]}{status === 'seen' && seen ? ` ${seen}×` : ''}
       </Text>
     </Pressable>
+  );
+}
+
+/** Other common ways to say the same thing: each can be heard, and saved when `onSave` is given. */
+export function OtherWays({ items, lang, showRoman, onSave }: {
+  items?: { text: string; romanization?: string; when?: string }[]; lang: string; showRoman?: boolean;
+  onSave?: (text: string) => void;
+}) {
+  if (!items?.length) return null;
+  return (
+    <View style={{ gap: S.sm }}>
+      <Text style={T.label}>OTHER WAYS PEOPLE SAY IT</Text>
+      {items.map(a => (
+        <View key={a.text} style={s.way}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={[T.sub, { color: C.text }]} selectable>{a.text}</Text>
+            {showRoman && a.romanization ? <Text style={T.small}>{a.romanization}</Text> : null}
+            {a.when ? <Text style={T.small}>{a.when}</Text> : null}
+          </View>
+          <IconButton icon="volume-high" label={`Listen to ${a.text}`} color={C.accent} onPress={() => speak(a.text, lang)} />
+          {onSave ? <IconButton icon="star-outline" label={`Save ${a.text}`} color={C.accent} onPress={() => onSave(a.text)} /> : null}
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -175,6 +208,10 @@ const s = StyleSheet.create({
   chipWord: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
   chipMeaning: { fontSize: 14, lineHeight: 18, color: C.textSoft },
   chipStatus: { fontSize: 11, fontWeight: '800', marginTop: 2, letterSpacing: 0.5 },
+  way: {
+    flexDirection: 'row', alignItems: 'center', gap: S.xs, minHeight: 56, paddingVertical: S.sm, paddingLeft: S.md, paddingRight: S.xs,
+    backgroundColor: C.cardRaised, borderRadius: R.md, borderWidth: 1, borderColor: C.border,
+  },
   why: {
     flexDirection: 'row', gap: S.sm, backgroundColor: C.accentSoft, borderRadius: R.md, padding: S.md,
     borderWidth: 1, borderColor: C.accent + '40',

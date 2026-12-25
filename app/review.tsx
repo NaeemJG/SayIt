@@ -9,6 +9,7 @@ import { useApp } from '@/store/useAppStore';
 import { describeNext, isDue } from '@/lib/srs';
 import { speak } from '@/lib/speech';
 import { Button, Card, SpeakButtons } from '@/components/ui';
+import { LessonBar } from '@/components/LessonBar';
 import { AnswerPad, DirectionChip, RomanToggle, StudySettings } from '@/components/study';
 import type { Grade } from '@/lib/types';
 
@@ -45,32 +46,35 @@ export default function ReviewScreen() {
     setPos(p => p + 1);
   }
 
+  const running = started && !!ids[pos];
   const header = (
-    <Stack.Screen options={{
-      headerLeft: () => (
-        <Pressable onPress={() => router.back()} style={s.headerBtn} accessibilityLabel="Close practice" hitSlop={8}>
-          <Ionicons name="close" size={28} color={C.text} />
-        </Pressable>
-      ),
-    }} />
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      {running
+        ? <LessonBar onClose={() => router.back()} closeLabel="Close practice" progress={pos / ids.length} count={`${pos + 1} / ${ids.length}`} />
+        : <LessonBar onClose={() => router.back()} closeLabel="Close practice" title="Practice" />}
+    </>
   );
 
   if (!started && ids.length > 0) {
     return (
-      <ScrollView contentContainerStyle={s.page}>
+      <View style={{ flex: 1 }}>
         {header}
+        <ScrollView contentContainerStyle={s.page}>
         <Text style={T.title}>{ids.length} to practise</Text>
         <Text style={T.body}>Each one is saved as you go, so you can stop any time.</Text>
         <Card><StudySettings /></Card>
         <Button label="Start" icon="play" onPress={() => setStarted(true)} />
-      </ScrollView>
+        </ScrollView>
+      </View>
     );
   }
 
   if (!card) {
     return (
-      <ScrollView contentContainerStyle={s.page}>
+      <View style={{ flex: 1 }}>
         {header}
+        <ScrollView contentContainerStyle={s.page}>
         <Text style={{ fontSize: 56, textAlign: 'center' }}>✅</Text>
         <Text style={[T.title, { textAlign: 'center' }]}>{ids.length === 0 ? 'Nothing due' : 'Practice done'}</Text>
         {ids.length > 0 && (
@@ -82,7 +86,8 @@ export default function ReviewScreen() {
           Using these phrases out in the real world counts double. Try one today.
         </Text>
         <Button label="Done" icon="checkmark" onPress={() => router.back()} />
-      </ScrollView>
+        </ScrollView>
+      </View>
     );
   }
 
@@ -93,7 +98,6 @@ export default function ReviewScreen() {
   return (
     <View style={{ flex: 1 }}>
       {header}
-      <View style={s.track}><View style={[s.fill, { width: `${(pos / ids.length) * 100}%` }]} /></View>
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <View style={s.topRow}>
           <Text style={[T.label, { color: C.accent }]}>{KIND_TEXT[card.kind]} · {pos + 1} of {ids.length}</Text>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { C, R, T } from '@/constants/theme';
 import { LANGUAGES, lang } from '@/constants/languages';
@@ -13,21 +13,31 @@ export default function Settings() {
   const store = useApp();
   const [native, setNative] = useState(store.nativeLang);
   const [target, setTarget] = useState(store.targetLang);
-  // Which of the two is being chosen. First time in, start with "I speak".
-  const [side, setSide] = useState<Side>(store.onboarded ? 'target' : 'native');
+  // Which of the two is being chosen: the one that was tapped to get here, else "I speak" the first time in.
+  const asked = useLocalSearchParams<{ side?: Side }>().side;
+  const [side, setSide] = useState<Side>(asked === 'native' || asked === 'target' ? asked : store.onboarded ? 'target' : 'native');
 
   const current = side === 'native' ? native : target;
 
   const pick = (code: string) => {
-    if (side === 'native') {
-      // Picking the language you're learning as your own swaps the two.
-      if (code === target) setTarget(native);
-      setNative(code);
-      setSide('target'); // next: what are you learning?
-    } else {
-      if (code === native) setNative(target);
-      setTarget(code);
+    if (side === 'target') {
+      // The language you speak can't also be the one you learn: that row is switched off.
+      if (code !== native) setTarget(code);
+      return;
     }
+    if (code === native) return;
+    // Your own language is what every tip and meaning is written in, so swapping the two is asked about first.
+    if (code === target) {
+      const was = native;
+      const swapThem = () => { setNative(code); setTarget(was); };
+      const title = `Do you speak ${lang(code).name}?`;
+      const body = `Tips and meanings will be written in ${lang(code).name}, and you'll be learning ${lang(was).name}.`;
+      if (Platform.OS === 'web') { if (window.confirm(`${title}\n\n${body}`)) swapThem(); }
+      else Alert.alert(title, body, [{ text: 'Cancel', style: 'cancel' }, { text: `Yes, I speak ${lang(code).name}`, onPress: swapThem }]);
+      return;
+    }
+    setNative(code);
+    if (!store.onboarded) setSide('target'); // next: what are you learning?
   };
 
   const SideRow = ({ which, title, code }: { which: Side; title: string; code: string }) => {
@@ -49,7 +59,7 @@ export default function Settings() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={s.top}>
-        <SideRow which="native" title="I speak" code={native} />
+        <SideRow which="native" title="I speak (tips are written in this)" code={native} />
         <SideRow which="target" title="I'm learning" code={target} />
       </View>
 
@@ -61,8 +71,8 @@ export default function Settings() {
             const on = l.code === current;
             const other = l.code === (side === 'native' ? target : native);
             return (
-              <Pressable key={l.code} onPress={() => pick(l.code)}
-                style={({ pressed }) => [s.row, i > 0 && s.rowLine, on && s.rowOn, pressed && !on && s.rowPressed]}
+              <Pressable key={l.code} onPress={() => pick(l.code)} disabled={side === 'target' && other}
+                style={({ pressed }) => [s.row, i > 0 && s.rowLine, on && s.rowOn, pressed && !on && s.rowPressed, side === 'target' && other && { opacity: 0.5 }]}
                 accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={l.name}>
                 <Text style={s.flag}>{l.flag}</Text>
                 <View style={{ flex: 1 }}>

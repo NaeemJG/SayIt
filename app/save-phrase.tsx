@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { C, R, T } from '@/constants/theme';
+import { C, PAD, R, S, T } from '@/constants/theme';
 import { useApp } from '@/store/useAppStore';
 import { lang } from '@/constants/languages';
 import { Button } from '@/components/ui';
+import { ListIcon } from '@/components/ListIcon';
 
 /** Add a phrase to a list. Opened from a conversation (prefilled) or from a list (listId given). */
 export default function SavePhrase() {
@@ -23,7 +24,7 @@ export default function SavePhrase() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 18, gap: 14 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{ padding: PAD, gap: S.md, paddingBottom: S.xxl }} keyboardShouldPersistTaps="handled">
       <Text style={T.title}>What do you need to say?</Text>
       <Text style={T.body}>Write it in your own words. You'll get a short lesson that builds it up step by step.</Text>
       <TextInput
@@ -43,10 +44,12 @@ export default function SavePhrase() {
       ) : null}
 
       <Text style={[T.label, { marginTop: 6 }]}>PUT IT IN</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
         {lists.map(l => (
-          <Pressable key={l.id} onPress={() => setListId(l.id)} style={[s.list, l.id === listId && s.listOn]}>
-            <Text style={[s.listText, l.id === listId && { color: C.accent }]}>{l.emoji} {l.title}</Text>
+          <Pressable key={l.id} onPress={() => setListId(l.id)} style={[s.list, l.id === listId && s.listOn]}
+            accessibilityRole="button" accessibilityState={{ selected: l.id === listId }}>
+            <ListIcon emoji={l.emoji} size={30} />
+            <Text style={[s.listText, l.id === listId && { color: C.accent }]}>{l.title}</Text>
           </Pressable>
         ))}
       </View>
@@ -62,7 +65,7 @@ const s = StyleSheet.create({
     padding: 16, borderWidth: 1, borderColor: C.border, textAlignVertical: 'top', lineHeight: 27,
   },
   target: { backgroundColor: C.card, borderRadius: R.md, padding: 14 },
-  list: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: R.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+  list: { minHeight: 48, paddingLeft: 8, paddingRight: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: R.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
   listOn: { backgroundColor: C.accentSoft, borderColor: C.accent },
   listText: { fontSize: 16, fontWeight: '600', color: C.text },
 });

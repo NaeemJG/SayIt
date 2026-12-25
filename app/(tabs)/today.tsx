@@ -8,6 +8,7 @@ import { CAN_SAY_DAYS, isDue } from '@/lib/srs';
 import { statusOf } from '@/lib/wordStatus';
 import { variant } from '@/lib/phrase';
 import { Button, Card, Group, Row, SectionLabel } from '@/components/ui';
+import { ListIcon } from '@/components/ListIcon';
 import { alphabetFor, lettersOf } from '@/constants/alphabets';
 import { alphabetProgress, useAlphabetStore } from '@/store/useAlphabetStore';
 
@@ -78,7 +79,7 @@ export default function TodayScreen() {
             const list = lists.find(l => l.id === p.listId);
             return (
               <Row key={p.id} onPress={() => router.push(`/list/${p.listId}?open=${p.id}`)} chevron={false}
-                left={<Text style={{ fontSize: 24 }}>{list?.emoji ?? '⭐'}</Text>}
+                left={<ListIcon emoji={list?.emoji} size={40} />}
                 title={p.native} subtitle={list?.title}
                 right={<Ionicons name="play-circle" size={34} color={C.accent} />} />
             );

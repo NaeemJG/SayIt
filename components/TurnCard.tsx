@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { C, T } from '@/constants/theme';
 import { lang } from '@/constants/languages';
-import { Card, SpeakButtons, WordChip, Why } from './ui';
+import { Card, OtherWays, SpeakButtons, WordChip, Why } from './ui';
 import { useApp, wordKey } from '@/store/useAppStore';
 import { statusOf } from '@/lib/wordStatus';
 import { variant } from '@/lib/phrase';
@@ -73,6 +73,9 @@ export function TurnCard({ turn, showSave = true, hideOriginal = false, draft = 
       )}
 
       <Why text={turn.note} />
+
+      <OtherWays items={turn.alternatives} lang={targetLang} showRoman={showRomanization}
+        onSave={showSave ? text => router.push({ pathname: '/save-phrase', params: { native: nativeSide, target: text } }) : undefined} />
 
       {showSave && (
         <Pressable

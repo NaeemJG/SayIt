@@ -104,3 +104,35 @@ export function shuffle<T>(xs: T[]): T[] {
   }
   return a;
 }
+
+/**
+ * The pieces of a sentence for "put the words in order": words where the language uses spaces,
+ * otherwise (Japanese, Chinese, Thai) one written sign at a time, each with its marks.
+ */
+export function pieces(sentence: string): { parts: string[]; spaced: boolean } {
+  const t = sentence.trim();
+  // Bare words: a comma or question mark on a tile would give its place away
+  const strip = (w: string) => w.replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, '');
+  if (/\s/.test(t)) return { parts: t.split(/\s+/).map(strip).filter(Boolean), spaced: true };
+  if (/[\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF]/.test(t)) {
+    const signs = (t.match(/\P{M}\p{M}*/gu) ?? []).filter(x => !/^[\p{P}\p{S}\s]/u.test(x));
+    return { parts: signs, spaced: false };
+  }
+  return { parts: [t], spaced: true };
+}
+
+/** A few pieces from other answers that are not in this one, to mix into the word bank. */
+export function extraPieces(answer: string, pool: string[], n: number): string[] {
+  const own = new Set(pieces(answer).parts.map(clean));
+  const seen = new Set<string>();
+  const found: string[] = [];
+  for (const other of shuffle(pool)) {
+    for (const p of pieces(other).parts) {
+      const k = clean(p);
+      if (!k || own.has(k) || seen.has(k)) continue;
+      seen.add(k);
+      found.push(p);
+    }
+  }
+  return shuffle(found).slice(0, n);
+}

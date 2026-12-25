@@ -11,6 +11,7 @@ import { lang } from '@/constants/languages';
 import { useApp } from '@/store/useAppStore';
 import { DEMO_MODE, transcribe, translate, type TranslateResult } from '@/lib/api';
 import { useRecorder } from '@/lib/useRecorder';
+import { canDictate, cancelDictation, dictate, stopDictation } from '@/lib/listen';
 import { TurnCard } from '@/components/TurnCard';
 import { Empty, IconButton } from '@/components/ui';
 import { RomanToggle } from '@/components/study';
@@ -23,6 +24,8 @@ const TYPE_PAUSE_MS = 650; // translate once you stop typing for this long
  * underneath, updating as you type. A translation is saved to the conversation (and its words counted) when
  * you're done with it: Return, closing the keyboard, clearing the box, the mic, or leaving the screen.
  */
+const ROLE = { native: 'You speak', target: 'Learning' };
+
 export default function TranslateScreen() {
   const nav = useNavigation();
   const { nativeLang, targetLang, onboarded, conversations, activeConversationId, addTurn, newConversation,
@@ -40,6 +43,8 @@ export default function TranslateScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const rec = useRecorder();
+  const dictating = useRef(false); // the phone's own recognizer is listening
+  useEffect(() => () => cancelDictation(), []);
   const input = useRef<TextInputInstance>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const reqId = useRef(0);
@@ -59,7 +64,7 @@ export default function TranslateScreen() {
     if (savedRef.current?.original === forText || swappedText.current === forText) return;
     setSaved(addTurn({
       original: forText, originalLang: r.detectedLang, translation: r.translation,
-      translationLang: r.translationLang, romanization: r.romanization, words: r.words, note: r.note,
+      translationLang: r.translationLang, romanization: r.romanization, words: r.words, note: r.note, alternatives: r.alternatives,
     }));
   }, [addTurn]);
 
@@ -117,10 +122,10 @@ export default function TranslateScreen() {
   useEffect(() => {
     nav.setOptions({
       headerRight: () => (
-        <View style={{ flexDirection: 'row', marginRight: 6 }}>
-          <IconButton icon="add-circle-outline" label="New conversation"
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <IconButton round icon="add" label="New conversation"
             onPress={() => { live.current.saveNow(); live.current.clear(); newConversation(); }} />
-          <IconButton icon="time-outline" label="Conversation history" onPress={() => router.push('/history')} />
+          <IconButton round icon="time-outline" label="Conversation history" onPress={() => router.push('/history')} />
         </View>
       ),
     });
@@ -162,6 +167,32 @@ export default function TranslateScreen() {
   async function onMic() {
     setError(null);
     try {
+      // Listening with the phone's recognizer: a second tap ends it, and `dictate` below carries on
+      if (dictating.current) { stopDictation(); return; }
+      // Where the phone can write speech down itself, the words appear in the box as you say them
+      if (!rec.recording && canDictate()) {
+        saveNow();
+        input.current?.blur();
+        clear();
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+        dictating.current = true;
+        setMic('listening');
+        const end = await dictate(lang(from).locale, heard => { skipTypingFor.current = heard; setText(heard); });
+        dictating.current = false;
+        if (end.problem === 'denied') throw new Error('Microphone and speech recognition permission are needed to listen.');
+        if (end.problem === undefined) {
+          const said = end.text.trim();
+          if (!said) throw new Error("Didn't catch that. Try again a little closer to the phone.");
+          skipTypingFor.current = said;
+          setText(said);
+          setMic(null);
+          await run(said, { saveAfter: true });
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+          return;
+        }
+        // The phone can't recognize this language (or failed): record it and let the server write it down
+        setText('');
+      }
       if (!rec.recording) {
         saveNow();
         input.current?.blur();
@@ -183,6 +214,7 @@ export default function TranslateScreen() {
       await run(said, { saveAfter: true });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (e) {
+      dictating.current = false;
       setMic(null);
       setError(e instanceof Error ? e.message : 'Microphone error.');
     }
@@ -192,25 +224,29 @@ export default function TranslateScreen() {
   const shown: Turn | null = saved ?? (result ? {
     id: 'draft', createdAt: 0, original: result.forText, originalLang: result.r.detectedLang,
     translation: result.r.translation, translationLang: result.r.translationLang,
-    romanization: result.r.romanization, words: result.r.words, note: result.r.note,
+    romanization: result.r.romanization, words: result.r.words, note: result.r.note, alternatives: result.r.alternatives,
   } : null);
   const earlier = (convo?.turns ?? []).filter(t => t.id !== saved?.id).slice().reverse();
   const listening = mic === 'listening';
+  // Which of your two languages a side of the bar is: it stays true whichever way the bar is swapped.
+  const roleOf = (code: string) => (code === nativeLang ? 'native' as const : 'target' as const);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       {/* From ⇄ To */}
       <View style={s.pair}>
-        <Pressable style={s.pairSide} onPress={() => router.push('/settings')}
-          accessibilityLabel={`Translating from ${lang(from).name}. Change languages`}>
+        <Pressable style={s.pairSide} onPress={() => router.push({ pathname: '/settings', params: { side: roleOf(from) } })}
+          accessibilityLabel={`Translating from ${lang(from).name}, ${ROLE[roleOf(from)]}. Change it`}>
           <Text style={s.pairText} numberOfLines={1}>{lang(from).flag} {lang(from).name}</Text>
+          <Text style={[s.role, roleOf(from) === 'target' && { color: C.accent }]}>{ROLE[roleOf(from)].toUpperCase()}</Text>
         </Pressable>
         <Pressable style={s.swap} onPress={swap} accessibilityLabel="Swap languages" hitSlop={6}>
           <Ionicons name="swap-horizontal" size={24} color={C.accentInk} />
         </Pressable>
-        <Pressable style={s.pairSide} onPress={() => router.push('/settings')}
-          accessibilityLabel={`Translating to ${lang(to).name}. Change languages`}>
+        <Pressable style={s.pairSide} onPress={() => router.push({ pathname: '/settings', params: { side: roleOf(to) } })}
+          accessibilityLabel={`Translating to ${lang(to).name}, ${ROLE[roleOf(to)]}. Change it`}>
           <Text style={s.pairText} numberOfLines={1}>{lang(to).flag} {lang(to).name}</Text>
+          <Text style={[s.role, roleOf(to) === 'target' && { color: C.accent }]}>{ROLE[roleOf(to)].toUpperCase()}</Text>
         </Pressable>
       </View>
 
@@ -233,6 +269,8 @@ export default function TranslateScreen() {
             <View style={s.listening}>
               {listening ? <View style={s.dot} /> : <ActivityIndicator color={C.accent} />}
               <Text style={s.listeningText}>{listening ? 'Listening… tap the mic when you finish' : 'Working out what you said…'}</Text>
+              {/* What has been heard so far, as it is heard */}
+              {listening && text ? <Text style={s.heard} accessibilityLiveRegion="polite">{text}</Text> : null}
             </View>
           ) : (
             <TextInput
@@ -308,9 +346,10 @@ export default function TranslateScreen() {
 const s = StyleSheet.create({
   pair: {
     flexDirection: 'row', alignItems: 'center', gap: S.sm, marginHorizontal: PAD, marginTop: S.xs,
-    backgroundColor: C.card, borderRadius: R.full, minHeight: 56, paddingHorizontal: 6, borderWidth: 1, borderColor: C.border,
+    backgroundColor: C.card, borderRadius: R.full, minHeight: 64, paddingHorizontal: 6, borderWidth: 1, borderColor: C.border,
   },
   pairSide: { flex: 1, minHeight: TAP, alignItems: 'center', justifyContent: 'center' },
+  role: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6, color: C.textSoft, marginTop: 1 },
   pairText: { fontSize: 17, fontWeight: '700', color: C.text, paddingHorizontal: S.xs },
   swap: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' },
   demo: { ...T.small, color: C.accent, textAlign: 'center' },
@@ -323,7 +362,8 @@ const s = StyleSheet.create({
     fontSize: 22, lineHeight: 30, color: C.text, minHeight: 96, textAlignVertical: 'top', paddingTop: 0,
     ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
   },
-  listening: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 96 },
+  listening: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, minHeight: 96, paddingVertical: 8 },
+  heard: { width: '100%', fontSize: 22, lineHeight: 30, color: C.text },
   dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: C.fresh },
   listeningText: { fontSize: 20, fontWeight: '600', color: C.text, flex: 1 },
   pending: { flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'center', padding: 12 },

@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { C, R, T, TAP } from '@/constants/theme';
 import { lang } from '@/constants/languages';
 import { useApp } from '@/store/useAppStore';
-import { checkTyped, pickDistractors, shuffle } from '@/lib/answerCheck';
+import { checkTyped, extraPieces, pickDistractors, pieces, shuffle } from '@/lib/answerCheck';
+import { transcribe } from '@/lib/api';
+import { useRecorder } from '@/lib/useRecorder';
 import { speak } from '@/lib/speech';
 import { Button, Card, SpeakButtons } from './ui';
 import type { AnswerMode, Grade } from '@/lib/types';
@@ -83,6 +85,91 @@ export function StudySettings() {
 
 // ───────────────────────── Answer pad ─────────────────────────
 
+// A written answer can be given three ways. The last one used is kept for the next question.
+type How = 'order' | 'type' | 'say';
+const HOWS: { how: How; label: string; hint: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { how: 'order', label: 'Word order', hint: 'Answer by putting the words in order', icon: 'apps-outline' },
+  { how: 'type', label: 'Type', hint: 'Answer by typing', icon: 'create-outline' },
+  { how: 'say', label: 'Speak', hint: 'Answer by speaking', icon: 'mic-outline' },
+];
+let lastHow: How = 'order';
+
+/** The words of the answer, shuffled with a few that don't belong: tap them into the right order. */
+function OrderAsk({ answer, pool, onCheck }: { answer: string; pool: string[]; onCheck: (built: string) => void }) {
+  const { bank, spaced } = useMemo(() => {
+    const { parts, spaced } = pieces(answer);
+    const all = shuffle([...parts, ...extraPieces(answer, pool, parts.length > 4 ? 3 : 2)]);
+    return { bank: all.map((text, id) => ({ id, text })), spaced };
+  }, [answer, pool]);
+  const [placed, setPlaced] = useState<number[]>([]);
+  const tap = (id: number) => {
+    Haptics.selectionAsync().catch(() => {});
+    setPlaced(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
+  };
+  return (
+    <>
+      <View style={s.line} accessibilityLabel="Your sentence">
+        {placed.length === 0
+          ? <Text style={[T.body, { color: C.faint }]}>Tap the words in the right order</Text>
+          : placed.map(id => (
+            <Pressable key={id} onPress={() => tap(id)} style={[s.word, s.wordPlaced]} accessibilityLabel={`Take out ${bank[id].text}`}>
+              <Text style={s.wordText}>{bank[id].text}</Text>
+            </Pressable>
+          ))}
+      </View>
+      <View style={s.bank}>
+        {bank.map(w => {
+          const used = placed.includes(w.id);
+          return (
+            <Pressable key={w.id} disabled={used} onPress={() => tap(w.id)} style={[s.word, used && s.wordUsed]}
+              accessibilityRole="button" accessibilityState={{ disabled: used }} accessibilityLabel={w.text}>
+              <Text style={[s.wordText, used && { color: 'transparent' }]}>{w.text}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Button label="Check" icon="checkmark" disabled={placed.length === 0}
+        onPress={() => onCheck(placed.map(id => bank[id].text).join(spaced ? ' ' : ''))} />
+    </>
+  );
+}
+
+/** Say the answer: it is written down for you and checked like a typed one. */
+function SpokenAsk({ answerLang, onCheck }: { answerLang: string; onCheck: (said: string) => void }) {
+  const { nativeLang, targetLang } = useApp();
+  const rec = useRecorder();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function press() {
+    setError(null);
+    try {
+      if (!rec.recording) { await rec.start(); return; }
+      const uri = await rec.stop();
+      if (!uri) throw new Error('Nothing was recorded.');
+      setBusy(true);
+      const heard = await transcribe(uri, nativeLang, targetLang, answerLang);
+      const said = heard.text.trim();
+      if (!said) throw new Error("Didn't catch that. Try again a little closer to the phone.");
+      onCheck(said);
+    } catch (e) {
+      setBusy(false);
+      setError(e instanceof Error ? e.message : 'Microphone error.');
+    }
+  }
+  return (
+    <>
+      {busy ? (
+        <View style={s.hearing}><ActivityIndicator color={C.accent} /><Text style={[T.body, { color: C.text }]}>Checking what you said…</Text></View>
+      ) : (
+        <Button label={rec.recording ? 'Stop and check' : `Tap and say it in ${lang(answerLang).name}`}
+          icon={rec.recording ? 'stop' : 'mic'} onPress={press} />
+      )}
+      {rec.recording ? <Text style={[T.small, { textAlign: 'center' }]}>Listening…</Text> : null}
+      {error ? <Text style={{ color: C.danger, fontSize: 15, textAlign: 'center' }}>{error}</Text> : null}
+    </>
+  );
+}
+
 const GRADE_TEXT: Record<Grade, { t: string; c: string; icon: keyof typeof Ionicons.glyphMap }> = {
   got: { t: 'Got it!', c: C.known, icon: 'checkmark-circle' },
   almost: { t: 'Almost', c: C.accent, icon: 'ellipse-outline' },
@@ -91,7 +178,7 @@ const GRADE_TEXT: Record<Grade, { t: string; c: string; icon: keyof typeof Ionic
 
 /**
  * Ask for one answer and show how it went. Modes:
- *   choose: tap the right one of up to four;  type: write it (forgiving);  say: say it, check, grade yourself.
+ *   choose: tap the right one of up to four;  type: put the words in order, write it (forgiving) or speak it;  say: say it, check, grade yourself.
  * After answering it shows the answer (with sound and pronunciation), then `extra` (why / memory hook).
  * Give it a `key` per question so it starts fresh.
  */
@@ -114,6 +201,7 @@ export function AnswerPad({
   const [tip, setTip] = useState<string | undefined>();
   const [typed, setTyped] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
+  const [how, setHow] = useState<How>(lastHow);
 
   const options = useMemo(() => shuffle([answer, ...pickDistractors(answer, pool, 3)]), [answer, pool]);
   const name = lang(answerLang).name;
@@ -143,28 +231,51 @@ export function AnswerPad({
       );
     }
     if (mode === 'type') {
-      const check = () => {
-        const r = checkTyped(typed, answer, { romanization, meaning: isMeaning });
+      const judge = (given: string) => {
+        setTyped(given);
+        const r = checkTyped(given, answer, { romanization, meaning: isMeaning });
         finish(r.grade, r.tip);
       };
+      const canOrder = pieces(answer).parts.length > 1;
+      const using: How = how === 'order' && !canOrder ? 'type' : how;
       return (
         <View style={{ gap: 12, marginTop: 12 }}>
-          <TextInput
-            value={typed}
-            onChangeText={setTyped}
-            autoFocus
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder={romanization ? `Type it in ${name}, or how it sounds` : `Type it in ${name}`}
-            placeholderTextColor={C.faint}
-            style={s.input}
-            submitBehavior="blurAndSubmit"
-            returnKeyType="done"
-            onSubmitEditing={() => typed.trim() && check()}
-            accessibilityLabel={`Your answer in ${name}`}
-          />
-          <Button label="Check" icon="checkmark" onPress={check} disabled={!typed.trim()} />
-          <Pressable onPress={() => finish('missed')} style={s.link}>
+          <View style={s.seg} accessibilityRole="radiogroup">
+            {HOWS.filter(h => h.how !== 'order' || canOrder).map(h => {
+              const on = h.how === using;
+              return (
+                <Pressable key={h.how} onPress={() => { lastHow = h.how; setHow(h.how); }} style={[s.segBtn, on && s.segOn]}
+                  accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={h.hint}>
+                  <Ionicons name={h.icon} size={18} color={on ? C.accent : C.text} />
+                  <Text style={[s.segText, on && { color: C.accent }]}>{h.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {using === 'order' ? (
+            <OrderAsk answer={answer} pool={pool} onCheck={judge} />
+          ) : using === 'say' ? (
+            <SpokenAsk answerLang={answerLang} onCheck={judge} />
+          ) : (
+            <>
+              <TextInput
+                value={typed}
+                onChangeText={setTyped}
+                autoFocus
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder={romanization ? `Type it in ${name}, or how it sounds` : `Type it in ${name}`}
+                placeholderTextColor={C.faint}
+                style={s.input}
+                submitBehavior="blurAndSubmit"
+                returnKeyType="done"
+                onSubmitEditing={() => typed.trim() && judge(typed)}
+                accessibilityLabel={`Your answer in ${name}`}
+              />
+              <Button label="Check" icon="checkmark" onPress={() => judge(typed)} disabled={!typed.trim()} />
+            </>
+          )}
+          <Pressable onPress={() => { setTyped(''); finish('missed'); }} style={s.link}>
             <Text style={s.linkText}>I don't know, show me</Text>
           </Pressable>
         </View>
@@ -198,7 +309,7 @@ export function AnswerPad({
         </View>
       )}
       {mode === 'type' && typed.trim() !== '' && (
-        <Text style={[s.typed, { color: g?.c ?? C.text }]}>You wrote: {typed.trim()}</Text>
+        <Text style={[s.typed, { color: g?.c ?? C.text }]}>Your answer: {typed.trim()}</Text>
       )}
 
       {g && (
@@ -267,6 +378,19 @@ const s = StyleSheet.create({
     minHeight: 60, backgroundColor: C.card, borderRadius: R.md, borderWidth: 2, borderColor: C.border,
     paddingHorizontal: 16, fontSize: 22, color: C.text,
   },
+  line: {
+    flexDirection: 'row', flexWrap: 'wrap', gap: 8, minHeight: 64, padding: 10, alignItems: 'center',
+    borderRadius: R.md, borderWidth: 2, borderColor: C.border, borderStyle: 'dashed',
+  },
+  bank: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  word: {
+    minHeight: TAP, minWidth: TAP, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center',
+    borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.border,
+  },
+  wordPlaced: { backgroundColor: C.accentSoft, borderColor: C.accent },
+  wordUsed: { backgroundColor: 'transparent', borderStyle: 'dashed' },
+  wordText: { fontSize: 18, fontWeight: '600', color: C.text },
+  hearing: { minHeight: 54, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center' },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   linkText: { color: C.accent, fontSize: 16, fontWeight: '700' },
   typed: { fontSize: 18, fontWeight: '600' },

@@ -7,6 +7,13 @@ export interface WordRef {
   isNew?: boolean; // set on conversation turns: first time the learner met this word
 }
 
+/** Another common way to say the same thing in the learning language. */
+export interface Alternative {
+  text: string;
+  romanization?: string;
+  when?: string; // when people say it this way
+}
+
 export interface Turn {
   id: string;
   createdAt: number;
@@ -17,6 +24,7 @@ export interface Turn {
   romanization?: string; // of the learning-language side
   words: WordRef[]; // learning-language words only
   note?: string; // "why it's said like this"
+  alternatives?: Alternative[];
 }
 
 export interface Conversation {
@@ -63,6 +71,7 @@ export interface Lesson {
   chunks: LessonChunk[];
   steps: LessonStep[];
   words: WordRef[];
+  alternatives?: Alternative[];
 }
 
 export interface PhraseList {

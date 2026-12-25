@@ -89,10 +89,10 @@ export default function LiveScreen() {
       const expect = speaker === 'me' ? nativeLang : speaker === 'them' ? targetLang : undefined;
       const heard = await transcribe(uri, nativeLang, targetLang, expect);
       if (!heard.text.trim()) throw new Error("Didn't catch that.");
-      const r = await translate(heard.text, nativeLang, targetLang);
+      const r = await translate(heard.text, nativeLang, targetLang, expect ?? heard.language);
       const turn = addTurn({
         original: heard.text.trim(), originalLang: r.detectedLang, translation: r.translation,
-        translationLang: r.translationLang, romanization: r.romanization, words: r.words, note: r.note,
+        translationLang: r.translationLang, romanization: r.romanization, words: r.words, note: r.note, alternatives: r.alternatives,
       });
       if (!alive.current) return;
       setLast(turn);

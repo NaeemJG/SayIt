@@ -1,17 +1,13 @@
-import { Pressable } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { C } from '@/constants/theme';
-import { HeaderGlow } from '@/components/HeaderGlow';
+import { AppHeader } from '@/components/AppHeader';
+import { IconButton } from '@/components/ui';
 
 /** X in the corner of pop-up windows. */
 const closeButton = (label: string) => () => (
-  <Pressable onPress={() => router.back()} accessibilityLabel={label} hitSlop={8}
-    style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginLeft: -6 }}>
-    <Ionicons name="close" size={28} color={C.text} />
-  </Pressable>
+  <IconButton round icon="close" label={label} onPress={() => router.back()} />
 );
 
 export default function RootLayout() {
@@ -20,12 +16,8 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: C.bg },
-          headerBackground: () => <HeaderGlow />,
-          headerTintColor: C.text,
-          headerTitleStyle: { fontSize: 19, fontWeight: '800' },
+          header: props => <AppHeader {...props} />,
           contentStyle: { backgroundColor: C.bg },
-          headerShadowVisible: false,
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

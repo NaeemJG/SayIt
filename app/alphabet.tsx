@@ -24,6 +24,7 @@ import { confirm } from '@/lib/confirm';
 import { useApp } from '@/store/useAppStore';
 import { MAX_STRENGTH, STRONG, alphabetProgress, useAlphabetStore } from '@/store/useAlphabetStore';
 import { Button, Card, Empty, IconButton, SectionLabel } from '@/components/ui';
+import { LessonBar } from '@/components/LessonBar';
 import DrawPad from '@/components/alphabet/DrawPad';
 import StrokePad, { StrokeHint } from '@/components/alphabet/StrokePad';
 import type { Point } from '@/components/alphabet/Ink';
@@ -418,14 +419,12 @@ export default function AlphabetScreen() {
   };
 
   const header = (
-    <Stack.Screen options={{
-      title: phase === 'lesson' ? '' : alphabet?.name ?? 'Letters',
-      headerLeft: () => (
-        <IconButton icon={phase === 'course' ? 'chevron-back' : 'close'} label={phase === 'lesson' ? 'Leave this lesson' : 'Back'} onPress={quit} />
-      ),
-      headerRight: () => (phase === 'lesson'
-        ? <Text style={s.count}>{Math.min(position + 1, steps.length)} / {steps.length}</Text> : null),
-    }} />
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      {phase === 'lesson' && steps.length > 0
+        ? <LessonBar onClose={quit} closeLabel="Leave this lesson" progress={position / steps.length} count={`${Math.min(position + 1, steps.length)} / ${steps.length}`} />
+        : <LessonBar onClose={quit} closeLabel="Back" back={phase === 'course'} title={alphabet?.name ?? 'Letters'} />}
+    </>
   );
 
   if (!alphabet) {
@@ -564,7 +563,6 @@ export default function AlphabetScreen() {
     return (
       <>
         {header}
-        <View style={s.track}><View style={[s.fill, { width: `${(position / Math.max(1, steps.length)) * 100}%` }]} /></View>
         <View style={[s.page, { flex: 1 }]}>{card}</View>
       </>
     );

@@ -6,6 +6,7 @@ import { C, PAD, R, S, T } from '@/constants/theme';
 import { useApp } from '@/store/useAppStore';
 import { buildLesson } from '@/lib/api';
 import { Button, Empty, Group, IconButton } from '@/components/ui';
+import { ListIcon } from '@/components/ListIcon';
 import { CAN_SAY_DAYS } from '@/lib/srs';
 import type { Phrase } from '@/lib/types';
 import { variant } from '@/lib/phrase';
@@ -30,9 +31,9 @@ export default function ListScreen() {
   useEffect(() => {
     if (!list) return;
     nav.setOptions({
-      title: `${list.emoji} ${list.title}`,
+      title: '', // the name sits on the page, beside its icon
       headerRight: () => (
-        <IconButton icon="trash-outline" label="Delete list" color={C.textSoft}
+        <IconButton round danger icon="trash-outline" label="Delete list"
           onPress={() => confirm(`Delete "${list.title}" and its phrases?`, () => { deleteList(list.id); router.back(); })} />
       ),
     });
@@ -63,6 +64,13 @@ export default function ListScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: PAD, gap: S.md, paddingBottom: S.xxl }}>
+      <View style={s.head}>
+        <ListIcon emoji={list.emoji} size={56} />
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text style={T.title}>{list.title}</Text>
+          <Text style={T.small}>{mine.length === 0 ? 'No phrases yet' : `${mine.length} ${mine.length === 1 ? 'phrase' : 'phrases'}`}</Text>
+        </View>
+      </View>
       <Button label="Add a phrase" icon="add" onPress={() => router.push({ pathname: '/save-phrase', params: { listId: list.id } })} />
       {building && (
         <View style={s.notice}>
@@ -97,7 +105,7 @@ export default function ListScreen() {
                 ) : (
                   <Ionicons name={v.lessonDoneAt ? 'refresh-circle' : 'play-circle'} size={34} color={C.accent} />
                 )}
-                <IconButton icon="ellipsis-vertical" label="Delete phrase" color={C.faint} size={20}
+                <IconButton round danger icon="trash-outline" label="Delete phrase" size={20}
                   onPress={() => confirm('Delete this phrase?', () => deletePhrase(p.id))} />
               </Pressable>
             );
@@ -109,6 +117,7 @@ export default function ListScreen() {
 }
 
 const s = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: S.md, marginBottom: S.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingVertical: S.md, paddingLeft: S.lg, paddingRight: S.xs },
   badge: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6, marginTop: 2 },
   notice: { flexDirection: 'row', alignItems: 'center', gap: S.md, backgroundColor: C.accentSoft, borderRadius: R.md, padding: S.md },

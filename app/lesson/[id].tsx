@@ -10,7 +10,8 @@ import { buildQueue, KIND_LABEL, requeueMissed, type QueueItem } from '@/lib/les
 import { speak } from '@/lib/speech';
 import { variant } from '@/lib/phrase';
 import { confirm } from '@/lib/confirm';
-import { Button, Card, Empty, SpeakButtons, Why } from '@/components/ui';
+import { Button, Card, Empty, OtherWays, SpeakButtons, Why } from '@/components/ui';
+import { LessonBar } from '@/components/LessonBar';
 import { AnswerPad, DirectionChip, RomanToggle, StudySettings } from '@/components/study';
 import type { Grade, LessonStep } from '@/lib/types';
 
@@ -56,18 +57,16 @@ export default function LessonScreen() {
   };
 
   const header = (
-    <Stack.Screen options={{
-      headerLeft: () => (
-        <Pressable onPress={quit} style={s.headerBtn} accessibilityLabel="Quit lesson" hitSlop={8}>
-          <Ionicons name="close" size={28} color={C.text} />
-        </Pressable>
-      ),
-      headerRight: () => (phase === 'steps' ? <Text style={s.count}>{Math.min(pos + 1, queue.length)} / {queue.length}</Text> : null),
-    }} />
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      {phase === 'steps' && queue.length > 0
+        ? <LessonBar onClose={quit} closeLabel="Quit lesson" progress={pos / queue.length} count={`${Math.min(pos + 1, queue.length)} / ${queue.length}`} />
+        : <LessonBar onClose={quit} closeLabel="Close lesson" title="Lesson" />}
+    </>
   );
 
   if (!phrase || !lesson) {
-    return <>{header}<Empty icon="alert-circle-outline" title="Lesson not found" body="Go back and try again." /></>;
+    return <View style={{ flex: 1 }}>{header}<Empty icon="alert-circle-outline" title="Lesson not found" body="Go back and try again." /></View>;
   }
 
   function next(g: Grade) {
@@ -91,8 +90,9 @@ export default function LessonScreen() {
   // ── Intro ──
   if (phase === 'intro') {
     return (
-      <ScrollView contentContainerStyle={s.page}>
+      <View style={{ flex: 1 }}>
         {header}
+        <ScrollView contentContainerStyle={s.page}>
         <Text style={T.label}>{sayIt ? "TODAY YOU'LL LEARN TO SAY" : "TODAY YOU'LL LEARN TO UNDERSTAND"}</Text>
         <Text style={T.hero}>{sayIt ? phrase.native : lesson.target}</Text>
         {!sayIt && showRomanization && lesson.romanization ? <Text style={[T.sub, { color: C.textSoft }]}>{lesson.romanization}</Text> : null}
@@ -107,15 +107,17 @@ export default function LessonScreen() {
         <Card style={{ marginTop: 10 }}><StudySettings /></Card>
         <Button label="Start" icon="play" style={{ marginTop: 10 }} onPress={() => { setPos(0); setPhase('steps'); }} />
         <Text style={[T.small, { textAlign: 'center' }]}>About {Math.max(2, Math.round(initialQueue.length / 4))} minutes</Text>
-      </ScrollView>
+        </ScrollView>
+      </View>
     );
   }
 
   // ── Done ──
   if (phase === 'done' || !step || !item) {
     return (
-      <ScrollView contentContainerStyle={[s.page, { alignItems: 'stretch' }]}>
+      <View style={{ flex: 1 }}>
         {header}
+        <ScrollView contentContainerStyle={[s.page, { alignItems: 'stretch' }]}>
         <Text style={{ fontSize: 56, textAlign: 'center' }}>🎉</Text>
         <Text style={[T.title, { textAlign: 'center' }]}>{sayIt ? 'You built it!' : 'You understand it!'}</Text>
         <Card style={{ gap: 8 }}>
@@ -128,11 +130,13 @@ export default function LessonScreen() {
           <Text style={T.body}>{phrase.native}</Text>
         </Card>
         <Why text={lesson.overview} />
+        <OtherWays items={lesson.alternatives} lang={targetLang} showRoman={showRomanization} />
         <Text style={[T.body, { textAlign: 'center' }]}>
           {missed === 0 ? 'No misses!' : `${missed} to tighten up.`} It's in your daily practice now. You'll see it again tomorrow, then less and less often.
         </Text>
         <Button label="Done" icon="checkmark" onPress={() => router.back()} />
-      </ScrollView>
+        </ScrollView>
+      </View>
     );
   }
 
@@ -147,7 +151,6 @@ export default function LessonScreen() {
   return (
     <View style={{ flex: 1 }}>
       {header}
-      <View style={s.track}><View style={[s.fill, { width: `${(pos / queue.length) * 100}%` }]} /></View>
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <View style={s.topRow}>
           <Pressable onPress={back} style={s.back} accessibilityLabel="Back to the previous step" hitSlop={6}>

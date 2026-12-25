@@ -68,3 +68,14 @@ then get asked for it by sound, by ear, in a matching game, inside real words an
 (`constants/alphabets`), the lesson builder (`lib/alphabetLesson.ts`) and the drawing pads (`components/alphabet`)
 come from Polyoke; Russian was written for SayIt. Stroke data and its licences: `constants/strokes/CREDITS.md`.
 Progress is kept on the phone (`store/useAlphabetStore.ts`).
+
+## Natural voices (Azure)
+
+Speaking uses the same Azure AI Speech voices and languages as Polyoke: `supabase/functions/speech` makes each clip
+once and saves it in the public `speech` storage bucket (`supabase/speech.sql`); `lib/cloudSpeech.ts` finds the file and
+`lib/speech.ts` plays it. Without the Azure key, or past the daily allowance (`SPEECH_DAILY_CHARS`, default 200,000
+characters), the phone's own voice speaks instead.
+
+    npx supabase secrets set AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=... --project-ref <project>
+
+Listening (speech to text) is Groq Whisper, in `supabase/functions/transcribe`.
